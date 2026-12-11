@@ -97,6 +97,19 @@ The noise filter and `rasa.*` rules in `collector/config.yaml` match span names 
 docker compose exec rasa rasa test e2e tests/ --endpoints endpoints.yml
 ```
 
+### Measuring a change
+
+`eval/` compares the original assistant (snapshot in `eval/baseline/assistant`) with the working tree on 48 golden conversations. Results and method are in `eval/RESULTS.md`.
+
+```bash
+python eval/build_golden.py                 # golden/cases.yaml -> Rasa e2e tests + Arize dataset
+eval/run_all.sh 3 v2 current baseline       # each version 3x: e2e suite + golden sessions into Arize
+python eval/summarize.py baseline-v2 current-v2      # e2e pass rates with Wilson 95% intervals
+python eval/judge_compare.py baseline-v2 current-v2  # Arize judge pass rates (needs the ax CLI and ARIZE_PROJECT_ID)
+```
+
+Judge calibration against labelled samples is in `eval/calibration/`.
+
 ## Suggested Arize AX evals
 
 - **Session level:** did the customer's goal get resolved? Was there a hand-off to a human that shouldn't have happened?
@@ -112,7 +125,12 @@ assistant/              Rasa project (config, endpoints, flows, domain, actions,
 docker/rasa/            Rasa Pro image + genai_bootstrap (no extra packages)
 collector/config.yaml   OTel Collector: noise filter, Rasa → GenAI transform, Arize exporter
 traffic/                Scripted scenarios, LLM persona simulator, interactive chat client
+eval/                   Golden set, baseline snapshot, measurement scripts, judges, calibration, results
 requirements.txt        Host-side tooling (pinned)
 ```
 
 The Rasa image needs no extra Python packages. `requirements.txt` is for the host-side traffic tools only.
+
+## License
+
+MIT. See `LICENSE`.

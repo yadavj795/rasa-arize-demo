@@ -5,8 +5,9 @@
 judges use. `agreement.py` compares the judge verdicts with those labels (`agreement.json`).
 
 **Labeller:** for this demo the labels in `labels.json` were produced by Claude acting as a stand-in
-annotator, not by a person. Replace them with human labels (export from the
-"Rasa calibration: …" queues) before presenting the agreement numbers as human calibration.
+annotator, not by a person, so the agreement numbers show the method rather than human calibration.
+To calibrate against people, label the same spans in your own annotation queue and export the labels
+in the same format.
 
 Result: retrieval relevance and grounding agree 10/10. Command accuracy agrees 21/30 (kappa 0.40):
 the judge catches 7/8 real failures but raises 8 false alarms, mainly lowercase categorical values,
